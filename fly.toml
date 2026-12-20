@@ -1,0 +1,22 @@
+# fly.toml app configuration file generated for discord-bansos-monitor-bot on 2026-12-21T02:05:59+07:00
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
+
+app = 'discord-bansos-monitor-bot'
+primary_region = 'iad'
+
+[build]
+  dockerfile = 'Dockerfile'
+
+[processes]
+  app = 'npm start'
+
+[[mounts]]
+  source = 'bot_data'
+  destination = '/app/data'
+
+[[vm]]
+  memory = '256mb'
+  cpu_kind = 'shared'
+  cpus = 1

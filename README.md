@@ -1,15 +1,12 @@
 # Discord Bansos AI Monitor Bot
 
-Bot Discord yang memantau AppVerse Bansos AI, Bansos.dev, dan pencarian publik untuk referral Claude/Anthropic. Konten baru dikirim sebagai Discord embed dan dicatat agar tidak dikirim ulang.
+Bot Discord yang memantau konten baru di AppVerse Bansos AI. Konten dikirim sebagai Discord embed dan dicatat agar tidak dikirim ulang.
 
 ## Sumber yang dipantau
 
 - **AppVerse Bansos AI** — tools AI, kredit, dan penawaran; item berlabel obsolete dilewati.
-- **Bansos.dev** — direktori bantuan untuk developer; item aktif maupun obsolete dapat muncul.
-- **Google News RSS dan Reddit RSS** — pencarian referral Claude/Anthropic.
-- **Threads** — pencarian opsional melalui Threads Keyword Search API jika `THREADS_ACCESS_TOKEN` tersedia.
 
-Hasil pencarian publik hanya dikirim jika memuat link referral Claude langsung (`https://claude.ai/referral/<kode>`); notifikasi Discord memakai link referral tersebut sebagai tautan utama, bukan tautan post sumber. Post yang hanya membicarakan referral tanpa membagikan link akan dilewati. Hasil tanpa tanggal valid, lebih tua dari tujuh hari, atau bertanggal masa depan juga dilewati. Sumber publik bersifat best-effort; kegagalan satu sumber tidak menghentikan sumber lain. Bot hanya mengirim tautan untuk klaim manual—tidak membuat akun atau mengklaim trial.
+Provider Bansos.dev, Google News, Reddit RSS, dan Threads tidak dijalankan. Item AppVerse berlabel obsolete dilewati.
 
 ## Persyaratan
 
@@ -29,19 +26,17 @@ Isi `.env`:
 DISCORD_TOKEN=your_discord_bot_token_here
 DISCORD_CHANNEL_ID=your_channel_id_here
 CRON_SCHEDULE=0 * * * *
-THREADS_ACCESS_TOKEN=
+WEBSITE_URL=https://appverse.id/bansos-ai
 ```
 
 Buat bot di [Discord Developer Portal](https://discord.com/developers/applications), undang ke server, dan beri izin **View Channel**, **Send Messages**, serta **Embed Links** pada channel tujuan. Salin token bot dan channel ID ke `.env`. `MESSAGE CONTENT INTENT` tidak diperlukan.
 
-`THREADS_ACCESS_TOKEN` opsional. Pencarian Threads memerlukan permission `threads_basic` dan `threads_keyword_search`; pencarian post publik mungkin membutuhkan approval Meta. Jangan commit token.
-
 ## Menjalankan
 
 ```bash
-npm start       # mulai bot; langsung cek sekali, lalu mengikuti cron
-npm run dev     # mode watch
-npm run test:rss # tes filter RSS/Atom/Threads lokal tanpa Discord atau jaringan
+npm start        # mulai bot; langsung cek sekali, lalu mengikuti cron
+npm run dev      # mode watch
+npm run test:rss # tes RSS legacy (tidak dipakai bot)
 ```
 
 Default `CRON_SCHEDULE` adalah `0 * * * *` (setiap jam). Format cron: `minute hour day month dayOfWeek`. Contoh: `*/30 * * * *` untuk setiap 30 menit.
@@ -58,22 +53,27 @@ Storage dibuat otomatis di `data/posted.json`. Deduplikasi memakai ID dan URL ya
 
 ```text
 discord-bansos-monitor-bot/
-├── src/
-│   ├── scrapers/
-│   │   ├── base-scraper.js
-│   │   ├── appverse-scraper.js
-│   │   ├── bansosdev-scraper.js
-│   │   ├── public-search-rss.js
-│   │   └── test-public-search-rss.js
-│   ├── index.js
-│   ├── discord-client.js
-│   ├── storage.js
-│   ├── clear-storage.js
-│   └── ...                 # skrip legacy/test tambahan
-├── data/                   # dibuat otomatis
+├── src/                    # bot dan scraper AppVerse
+├── data/                   # riwayat deduplikasi; persistent volume di Fly.io
+├── Dockerfile
+├── fly.toml
+├── .dockerignore
 ├── .env.example
 └── package.json
 ```
+
+## Deploy ke Fly.io
+
+Fly.io dapat menjalankan bot sebagai worker (tanpa HTTP service). Buat satu app dan satu volume di region yang sama, lalu deploy. Volume menjaga `data/posted.json` tetap ada setelah Machine restart; jangan jalankan lebih dari satu Machine agar cron dan notifikasi tidak terduplikasi.
+
+```bash
+fly apps create discord-bansos-monitor-bot
+fly volumes create bot_data --region iad --size 1
+fly secrets set DISCORD_TOKEN=<token> DISCORD_CHANNEL_ID=<channel-id>
+fly deploy
+```
+
+Ganti `iad` dengan region pilihan Anda. Nama app harus unik; bila menggantinya, selaraskan nama di `fly.toml` dan command `fly apps create`. Atur `CRON_SCHEDULE` atau `WEBSITE_URL` melalui `fly secrets set` bila ingin mengubah default.
 
 ## Pemecahan masalah
 
@@ -82,4 +82,4 @@ discord-bansos-monitor-bot/
 - **Scraper menghasilkan nol item:** situs bisa berubah, tidak tersedia, atau sedang membatasi akses. Periksa log sumber terkait.
 - **Item dikirim ulang:** riwayat ada di `data/posted.json`; jangan hapus file kecuali ingin reset deduplikasi.
 
-Jangan commit `.env` atau membagikan token bot maupun token Threads.
+Jangan commit `.env` atau membagikan token bot.

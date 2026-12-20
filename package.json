@@ -22,10 +22,13 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "discord.js": "^14.14.1",
-    "node-cron": "^3.0.3",
-    "axios": "^1.6.7",
-    "cheerio": "^1.0.0-rc.12",
-    "dotenv": "^16.4.5"
+    "discord.js": "^14.28.1",
+    "node-cron": "^4.6.0",
+    "axios": "^1.22.0",
+    "cheerio": "^1.2.0",
+    "dotenv": "^16.4.7"
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
   }
 }

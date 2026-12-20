@@ -1,5 +1,5 @@
 import dotenv from 'dotenv';
-import BansosAIScraper from './scraper.js';
+import AppVerseScraper from './scrapers/appverse-scraper.js';
 import DiscordNotifier from './discord-client.js';
 
 dotenv.config();
@@ -7,7 +7,7 @@ dotenv.config();
 async function previewDiscordMessage() {
   console.log('🔍 Preview: Pesan Discord dengan Description\n');
   
-  const scraper = new BansosAIScraper(
+  const scraper = new AppVerseScraper(
     process.env.WEBSITE_URL || 'https://appverse.id/bansos-ai'
   );
   

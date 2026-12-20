@@ -5,7 +5,7 @@
  */
 
 import dotenv from 'dotenv';
-import BansosAIScraper from './scraper.js';
+import AppVerseScraper from './scrapers/appverse-scraper.js';
 import Storage from './storage.js';
 import DiscordNotifier from './discord-client.js';
 
@@ -27,7 +27,7 @@ async function manualCheck() {
   try {
     // Initialize components
     console.log('[Manual Check] Initializing...');
-    const scraper = new BansosAIScraper(
+    const scraper = new AppVerseScraper(
       process.env.WEBSITE_URL || 'https://appverse.id/bansos-ai'
     );
     const storage = new Storage();
