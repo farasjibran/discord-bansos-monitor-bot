@@ -39,8 +39,8 @@ Menyempitkan sumber aktif bot menjadi AppVerse saja dan menambahkan konfigurasi 
 
 ## Testing
 
-- **Test Results:** `node --test src/scrapers/appverse-scraper.test.js` — 1 passed. `node --test` also picked up legacy scripts and failed 3 because they import missing `src/scraper.js`; `npm run test:rss` passed.
-- **Scope:** Terarah ke AppVerse scraper. Full suite tidak dijalankan.
+- **Test Results:** `node --test` — 6 passed, 0 failed after updating legacy AppVerse imports; `npm run test:rss` passed.
+- **Scope:** `node --test` menjalankan 6 test/script yang terdeteksi; semuanya lulus.
 - **Edge Cases:** Diuji untuk item 10 hari, 31 hari, tanpa tanggal valid, dan bertanggal di masa depan.
 - **Manual Test:** Deploy app, verifikasi volume ter-mount dan hanya satu Machine aktif.
 

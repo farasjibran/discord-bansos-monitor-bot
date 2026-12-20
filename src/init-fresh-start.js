@@ -6,7 +6,7 @@
  * Only 3 latest items will be posted on first bot run
  */
 
-import BansosAIScraper from './scraper.js';
+import AppVerseScraper from './scrapers/appverse-scraper.js';
 import Storage from './storage.js';
 
 async function initFreshStart() {
@@ -18,7 +18,7 @@ async function initFreshStart() {
   try {
     // 1. Scrape website
     console.log('1️⃣ Scraping website...');
-    const scraper = new BansosAIScraper(
+    const scraper = new AppVerseScraper(
       process.env.WEBSITE_URL || 'https://appverse.id/bansos-ai'
     );
     

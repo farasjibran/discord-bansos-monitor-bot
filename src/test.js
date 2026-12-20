@@ -1,5 +1,5 @@
 import dotenv from 'dotenv';
-import BansosAIScraper from './scraper.js';
+import AppVerseScraper from './scrapers/appverse-scraper.js';
 import Storage from './storage.js';
 
 dotenv.config();
@@ -39,7 +39,7 @@ async function runTests() {
   // Test 2: Test scraper
   console.log('📋 Test 2: Web Scraper');
   try {
-    const scraper = new BansosAIScraper(
+    const scraper = new AppVerseScraper(
       process.env.WEBSITE_URL || 'https://appverse.id/bansos-ai'
     );
     
