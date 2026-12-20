@@ -1,8 +1,6 @@
 import dotenv from 'dotenv';
 import cron from 'node-cron';
 import AppVerseScraper from './scrapers/appverse-scraper.js';
-import BansosDevScraper from './scrapers/bansosdev-scraper.js';
-import PublicSearchRssScraper from './scrapers/public-search-rss.js';
 import Storage from './storage.js';
 import DiscordNotifier from './discord-client.js';
 
@@ -20,12 +18,9 @@ class BansosAIMonitor {
       cronSchedule: process.env.CRON_SCHEDULE || '0 * * * *' // Default: setiap jam
     };
 
-    // Initialize multiple scrapers
-    this.scrapers = [
-      new AppVerseScraper('https://appverse.id/bansos-ai'),
-      new BansosDevScraper('https://bansos.dev/list/'),
-      new PublicSearchRssScraper()
-    ];
+    this.scrapers = [new AppVerseScraper(
+      process.env.WEBSITE_URL || 'https://appverse.id/bansos-ai'
+    )];
     
     this.storage = new Storage();
     this.discord = null;

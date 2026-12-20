@@ -110,6 +110,11 @@ class AppVerseScraper extends BaseScraper {
             dateText = cleanDateMatch[1];
           }
           const parsedDate = this.parseIndonesianDate(dateText);
+          const cutoffDate = new Date();
+          cutoffDate.setDate(cutoffDate.getDate() - 30);
+          if (!parsedDate || parsedDate < cutoffDate || parsedDate > new Date()) {
+            return;
+          }
           
           // Cari view count
           const viewMatch = fullText.match(/Lihat\s*([\d.,]+)/);
