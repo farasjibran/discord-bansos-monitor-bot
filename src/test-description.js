@@ -1,12 +1,12 @@
 import dotenv from 'dotenv';
-import BansosAIScraper from './scraper.js';
+import AppVerseScraper from './scrapers/appverse-scraper.js';
 
 dotenv.config();
 
 async function testDescription() {
   console.log('🔍 Test: Verifikasi Description Capture\n');
   
-  const scraper = new BansosAIScraper(
+  const scraper = new AppVerseScraper(
     process.env.WEBSITE_URL || 'https://appverse.id/bansos-ai'
   );
   
